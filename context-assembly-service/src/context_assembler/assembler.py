@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from .budget import split_budget
+from .budget import split_budget,allocate
 from .models import ContextItem
 from .tokens import count_tokens
 
@@ -23,11 +23,16 @@ def select_items(items: list[ContextItem], budget: int) -> tuple[list[ContextIte
 
     return kept, dropped 
 def assemble(items: list[ContextItem], total_budget: int) -> tuple[list[ContextItem], list[ContextItem]]:
-    budgets = split_budget(total_budget)
+    for item in items:
+        if item.tokens == 0:
+            item.tokens = count_tokens(item.text)
 
     groups = defaultdict(list)
     for item in items:
         groups[item.source].append(item)
+
+    demands = {source: sum(i.tokens for i in group) for source, group in groups.items()}
+    budgets = allocate(total_budget, demands)
 
     all_kept = []
     all_dropped = []
