@@ -1,0 +1,32 @@
+from fastapi.testclient import TestClient
+
+from context_assembler.api import app
+
+client = TestClient(app)
+
+
+def test_health():
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok"}
+
+
+def test_assemble_returns_prompt():
+    body = {
+        "items": [
+            {"source": "memory", "text": "User likes Python", "score": 0.8},
+            {"source": "docs", "text": "Budgets split tokens", "score": 0.9},
+        ],
+        "total_budget": 500,
+    }
+    r = client.post("/assemble", json=body)
+    assert r.status_code == 200
+    data = r.json()
+    assert "## DOCS" in data["prompt"]
+    assert data["kept_count"] == 2
+    assert data["dropped_count"] == 0
+
+
+def test_bad_source_is_rejected():
+    body = {"items": [{"source": "banana", "text": "x"}], "total_budget": 100}
+    assert client.post("/assemble", json=body).status_code == 422
