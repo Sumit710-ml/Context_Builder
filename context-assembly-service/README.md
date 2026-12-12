@@ -37,7 +37,7 @@ pytest
 - [x] Per-source budgets with redistribution
 - [x] Prompt rendering
 - [x] Tests
-- [ ] Real tokenizer (tiktoken)
+- [x] Real tokenizer (tiktoken)
 - [ ] FastAPI endpoint `POST /assemble`
 - [ ] Source adapters (vector DB, SQL, tool outputs)
 - [ ] Summarize oversized items instead of dropping them
