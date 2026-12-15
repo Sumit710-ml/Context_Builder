@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
+from .adapters import build_items
 from .assembler import assemble
 from .models import ContextItem, SourceType
 from .render import render
@@ -19,11 +20,30 @@ class AssembleRequest(BaseModel):
     total_budget: int = Field(gt=0)
 
 
+class QueryRequest(BaseModel):
+    query: str
+    total_budget: int = Field(gt=0)
+    system: list[str] = Field(default_factory=list)
+    memory: list[str] = Field(default_factory=list)
+    docs: list[str] = Field(default_factory=list)
+    tools: list[str] = Field(default_factory=list)
+
+
 class AssembleResponse(BaseModel):
     prompt: str
     used_tokens: int
     kept_count: int
     dropped_count: int
+
+
+def run_pipeline(items: list[ContextItem], total_budget: int) -> AssembleResponse:
+    kept, dropped = assemble(items, total_budget)
+    return AssembleResponse(
+        prompt=render(kept),
+        used_tokens=sum(i.tokens for i in kept),
+        kept_count=len(kept),
+        dropped_count=len(dropped),
+    )
 
 
 @app.get("/health")
@@ -34,10 +54,13 @@ def health():
 @app.post("/assemble", response_model=AssembleResponse)
 def assemble_endpoint(req: AssembleRequest):
     items = [ContextItem(source=i.source, text=i.text, score=i.score) for i in req.items]
-    kept, dropped = assemble(items, req.total_budget)
-    return AssembleResponse(
-        prompt=render(kept),
-        used_tokens=sum(i.tokens for i in kept),
-        kept_count=len(kept),
-        dropped_count=len(dropped),
-    )
+    return run_pipeline(items, req.total_budget)
+
+
+@app.post("/assemble/query", response_model=AssembleResponse)
+def assemble_from_query(req: QueryRequest):
+    items = [ContextItem(SourceType.SYSTEM, t, score=1.0) for t in req.system]
+    items += build_items(SourceType.MEMORY, req.memory, req.query)
+    items += build_items(SourceType.DOCS, req.docs, req.query)
+    items += build_items(SourceType.TOOLS, req.tools, req.query)
+    return run_pipeline(items, req.total_budget)
