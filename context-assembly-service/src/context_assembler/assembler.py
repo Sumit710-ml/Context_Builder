@@ -14,7 +14,7 @@ def select_items(items: list[ContextItem], budget: int) -> tuple[list[ContextIte
     dropped = []
     used = 0
 
-    for item in sorted(items, key=lambda i: i.score, reverse=True):
+    for item in sorted(items, key=lambda i: i.score / max(i.tokens, 1), reverse=True):
         if used + item.tokens <= budget:
             kept.append(item)
             used += item.tokens
