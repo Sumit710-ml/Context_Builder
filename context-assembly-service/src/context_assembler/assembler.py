@@ -1,9 +1,20 @@
 from collections import defaultdict
 
+from dataclasses import replace
 from .budget import split_budget,allocate
 from .models import ContextItem
-from .tokens import count_tokens
+from .tokens import count_tokens,truncate_to_tokens
 
+MIN_TRUNCATE_TOKENS = 20
+
+def shorten(item: ContextItem, max_tokens: int) -> ContextItem:
+    text = truncate_to_tokens(item.text, max_tokens)
+    return replace(
+        item,
+        text=text,
+        tokens=count_tokens(text),
+        metadata={**item.metadata, "truncated": True},
+    )
 
 def select_items(items: list[ContextItem], budget: int) -> tuple[list[ContextItem], list[ContextItem]]:
     for item in items:
