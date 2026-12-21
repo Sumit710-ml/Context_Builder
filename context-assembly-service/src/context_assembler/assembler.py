@@ -16,7 +16,7 @@ def shorten(item: ContextItem, max_tokens: int) -> ContextItem:
         metadata={**item.metadata, "truncated": True},
     )
 
-def select_items(items: list[ContextItem], budget: int) -> tuple[list[ContextItem], list[ContextItem]]:
+def select_items(items: list[ContextItem], budget: int,truncate:bool=False) -> tuple[list[ContextItem], list[ContextItem]]:
     for item in items:
         if item.tokens == 0:
             item.tokens = count_tokens(item.text)
@@ -31,7 +31,17 @@ def select_items(items: list[ContextItem], budget: int) -> tuple[list[ContextIte
             used += item.tokens
         else:
             dropped.append(item)
-
+    if truncate:
+        still_dropped = []
+        for item in dropped:
+                room = budget - used
+                if room >= MIN_TRUNCATE_TOKENS:
+                    shortened_item = shorten(item, room)
+                    kept.append(shortened_item)
+                    used += shortened_item.tokens
+                else:
+                    still_dropped.append(item)
+        dropped = still_dropped
     return kept, dropped 
 def assemble(items: list[ContextItem], total_budget: int) -> tuple[list[ContextItem], list[ContextItem]]:
     for item in items:
