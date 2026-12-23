@@ -56,3 +56,14 @@ def test_query_endpoint_drops_low_relevance_when_tight():
     assert r.status_code == 200
     assert r.json()["dropped_count"] >= 1
     assert "Cooking" not in r.json()["prompt"]
+
+def test_truncate_flag_keeps_a_shortened_item():
+    body = {
+        "query": "alpha",
+        "total_budget": 200,
+        "docs": ["alpha beta gamma delta " * 100],
+        "truncate": True,
+    }
+    data = client.post("/assemble/query", json=body).json()
+    assert data["kept_count"] == 1
+    assert data["used_tokens"] <= 200
