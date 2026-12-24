@@ -33,11 +33,14 @@ pytest
 ```
 
 ## Roadmap
-- [x] Data models and token counting
-- [x] Per-source budgets with redistribution
+- [x] Data models and token counting (tiktoken with fallback)
+- [x] Per-source budgets with redistribution of unused tokens
+- [x] Value-density ranking (score per token)
 - [x] Prompt rendering
-- [x] Tests
-- [x] Real tokenizer (tiktoken)
-- [ ] FastAPI endpoint `POST /assemble`
-- [ ] Source adapters (vector DB, SQL, tool outputs)
-- [ ] Summarize oversized items instead of dropping them
+- [x] Keyword-relevance adapters
+- [x] FastAPI endpoints: `/assemble` and `/assemble/query`
+- [x] Optional truncation of oversized items
+- [x] Pytest suite
+- [ ] Explain mode (reason for every kept/dropped item)
+- [ ] Vector database adapter (embeddings instead of keywords)
+- [ ] Summarize oversized items instead of cutting them
