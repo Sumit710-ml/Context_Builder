@@ -31,6 +31,24 @@ tests/             # pytest suite
 pip install pytest
 pytest
 ```
+## Run the API
+```
+pip install -r requirements.txt
+cd src
+uvicorn context_assembler.api:app --reload
+```
+Open http://127.0.0.1:8000/docs and try `POST /assemble/query`:
+```json
+{
+  "query": "how to split token budget",
+  "total_budget": 60,
+  "system": ["You are a helpful assistant."],
+  "memory": ["User asked about token budget before"],
+  "docs": ["A token budget limits how many tokens a model can read",
+           "Cooking pasta takes ten minutes"]
+}
+```
+Set `"truncate": true` to shorten oversized items instead of dropping them.
 
 ## Roadmap
 - [x] Data models and token counting (tiktoken with fallback)
