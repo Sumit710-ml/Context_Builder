@@ -5,6 +5,7 @@ from .adapters import build_items
 from .assembler import assemble
 from .models import ContextItem, SourceType
 from .render import render
+from .explain import build_response
 
 app = FastAPI(title="Context Assembly Service")
 
@@ -28,12 +29,20 @@ class QueryRequest(BaseModel):
     docs: list[str] = Field(default_factory=list)
     tools: list[str] = Field(default_factory=list)
 
+class Decision(BaseModel):
+    source: str
+    preview: str
+    score: float
+    tokens: int
+    status: str
+    reason: str
 
 class AssembleResponse(BaseModel):
     prompt: str
     used_tokens: int
     kept_count: int
     dropped_count: int
+    decisions: list[Decision] | None = None
 
 
 def run_pipeline(items: list[ContextItem], total_budget: int) -> AssembleResponse:
