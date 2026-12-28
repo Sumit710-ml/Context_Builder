@@ -45,13 +45,14 @@ class AssembleResponse(BaseModel):
     decisions: list[Decision] | None = None
 
 
-def run_pipeline(items: list[ContextItem], total_budget: int) -> AssembleResponse:
-    kept, dropped = assemble(items, total_budget)
+def run_pipeline(items: list[ContextItem], total_budget: int,truncate:bool=False,explain:bool=False) -> AssembleResponse:
+    kept, dropped = assemble(items, total_budget,truncate)
     return AssembleResponse(
         prompt=render(kept),
         used_tokens=sum(i.tokens for i in kept),
         kept_count=len(kept),
         dropped_count=len(dropped),
+        decaisions=build_response(kept, dropped) if explain else None
     )
 
 
