@@ -52,7 +52,7 @@ def run_pipeline(items: list[ContextItem], total_budget: int,truncate:bool=False
         used_tokens=sum(i.tokens for i in kept),
         kept_count=len(kept),
         dropped_count=len(dropped),
-        decaisions=build_response(kept, dropped) if explain else None
+        decaisions=build_response(kept, dropped) if explain else None,
     )
 
 
@@ -64,7 +64,7 @@ def health():
 @app.post("/assemble", response_model=AssembleResponse)
 def assemble_endpoint(req: AssembleRequest):
     items = [ContextItem(source=i.source, text=i.text, score=i.score) for i in req.items]
-    return run_pipeline(items, req.total_budget)
+    return run_pipeline(items, req.total_budget,req.truncate,req.explain)
 
 
 @app.post("/assemble/query", response_model=AssembleResponse)
@@ -73,4 +73,4 @@ def assemble_from_query(req: QueryRequest):
     items += build_items(SourceType.MEMORY, req.memory, req.query)
     items += build_items(SourceType.DOCS, req.docs, req.query)
     items += build_items(SourceType.TOOLS, req.tools, req.query)
-    return run_pipeline(items, req.total_budget)
+    return run_pipeline(items, req.total_budget,req.truncate,req.explain)
