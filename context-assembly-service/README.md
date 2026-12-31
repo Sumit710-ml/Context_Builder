@@ -15,6 +15,21 @@ what goes in and what gets cut, under a fixed token budget.
 4. Within each source, keep the highest-scoring items that fit
 5. Render the kept items into one prompt string
 
+## Architecture
+```mermaid
+flowchart TD
+    A["User question"] --> B["Retrievers: memory, docs, tools"]
+    B --> C["ContextItems with scores"]
+    C --> D["Count tokens"]
+    D --> E["Allocate budget per source"]
+    E --> F["Select by score per token"]
+    F --> G{"truncate on?"}
+    G -- yes --> H["Shorten leftover items"]
+    G -- no --> I["Render prompt"]
+    H --> I
+    I --> J["LLM"]
+```
+
 ## Project structure
 ```
 src/context_assembler/
