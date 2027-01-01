@@ -1,4 +1,5 @@
 # Context Assembly Service
+![tests](https://github.com/Sumit710-ml/context-assembly-service/actions/workflows/tests.yml/badge.svg)
 
 Dynamic context builder that budgets tokens across memory, docs and tools per request.
 
